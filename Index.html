@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESPACE NEMESIA — POS</title>
+<style>
+:root{
+  --bg-page:#fff7ed;
+  --bg-card:#ffffff;
+  --bg-soft:#fffaf5;
+  --ink:#1f2937;
+  --muted:#6b7280;
+  --border:#fed7aa;
+  --orange:#ea580c;
+  --orange-bright:#f97316;
+  --orange-dark:#c2410c;
+  --orange-soft:#ffedd5;
+  --dark:#1c1917;
+  --dark-hover:#292524;
+  --green:#15803d;
+  --shadow:0 8px 24px rgba(234,88,12,.08);
+  --radius:14px;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg-page);
+  color:var(--ink);
+  line-height:1.45;
+}
+
+header{
+  background:#ffffff;
+  color:var(--ink);
+  padding:12px 16px;
+  text-align:center;
+  border-bottom:4px solid var(--orange);
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 4px 16px rgba(234,88,12,.08);
+}
+body.server-mode header,
+body.home-mode header{
+  display:none!important;
+}
+
+.brand-row{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.brand-logo{
+  width:150px;
+  height:48px;
+  object-fit:contain;
+  border-radius:10px;
+  background:#ffffff;
+  padding:2px;
+}
+header h1{
+  margin:0;
+  font-size:22px;
+  letter-spacing:.6px;
+  font-weight:900;
+  color:var(--orange);
+}
+header h1 span{color:var(--orange-dark)}
+header small{
+  display:block;
+  margin-top:2px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:600;
+}
+
+.container{
+  max-width:980px;
+  margin:0 auto;
+  padding:18px 14px 36px;
+}
+body.server-mode{
+  height:100dvh;
+  overflow:hidden;
+}
+body.server-mode .container{
+  max-width:100%;
+  height:100dvh;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+}
+
+.panel{
+  background:var(--bg-card);
+  padding:20px;
+  border-radius:var(--radius);
+  margin:14px 0;
+  border:1.5px solid var(--border);
+  box-shadow:var(--shadow);
+}
+
+h2{
+  color:var(--dark);
+  margin:0 0 14px;
+  font-size:18px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h2::before{
+  content:"";
+  width:5px;
+  height:18px;
+  background:var(--orange);
+  border-radius:3px;
+  display:inline-block;
+}
+
+hr{
+  border:0;
+  border-top:1px solid var(--border);
+  margin:18px 0;
+}
+
+button,input,select{font:inherit}
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  min-height:46px;
+  cursor:pointer;
+  font-weight:700;
+  transition:transform .08s ease,background .15s ease,box-shadow .15s ease;
+}
+button:active{transform:scale(.98)}
+
+input,select{
+  width:100%;
+  padding:12px 14px;
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  background:#ffffff;
+  color:var(--ink);
+  margin:6px 0 14px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(234,88,12,.16);
+}
+
+label{
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+}
+
+.mainbtn{
+  width:100%;
+  margin:7px 0;
+  background:var(--orange);
+  color:#ffffff;
+  font-size:16px;
+  box-shadow:0 4px 12px rgba(234,88,12,.22);
+}
+.mainbtn:hover{background:var(--orange-dark)}
+
+.secondary{
+  background:#ffffff;
+  color:var(--orange-dark);
+  border:1.5px solid var(--orange);
+}
+.secondary:hover{background:var(--orange-soft)}
+
+.danger{
+  background:#dc2626;
+  color:#ffffff;
+}
+.danger:hover{background:#b91c1c}
+
+.green{
+  background:var(--green);
+  color:#ffffff;
+}
+.green:hover{background:#166534}
+
+.hidden{display:none!important}
+
+/* Server full-screen layout */
+#server{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  gap:8px;
+}
+.server-topbar{
+  margin-bottom:0!important;
+  flex-shrink:0;
+}
+.server-body{
+  display:grid;
+  grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);
+  gap:10px;
+  flex:1;
+  min-height:0;
+}
+.server-products-panel,
+.server-cart-panel{
+  margin:0!important;
+  padding:12px!important;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.server-products-panel h2,
+.server-cart-panel h2{
+  margin-bottom:8px;
+  font-size:15px;
+  flex-shrink:0;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);
+  gap:8px;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding-right:2px;
+}
+
+.product{
+  background:#ffffff;
+  color:var(--ink);
+  border:1.5px solid var(--border);
+  border-top:3px solid var(--orange);
+  padding:6px;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  gap:4px;
+}
+.product:hover{
+  border-color:var(--orange);
+  background:var(--orange-soft);
+}
+.product img{
+  width:42px;
+  height:42px;
+  object-fit:cover;
+  border-radius:50%;
+  background:#ffffff;
+  border:2px solid var(--orange-bright);
+  flex-shrink:0;
+}
+.product b{
+  display:block;
+  color:var(--dark);
+  font-size:12px;
+  line-height:1.15;
+  margin:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:100%;
+}
+.product span{
+  font-size:11px;
+  font-weight:800;
+  color:var(--orange-dark);
+  background:var(--orange-soft);
+  padding:2px 7px;
+  border-radius:999px;
+}
+
+#cart{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding-right:2px;
+}
+
+.server-sticky-footer{
+  position:sticky;
+  bottom:0;
+  background:var(--bg-card);
+  border-top:2px solid var(--border);
+  padding-top:8px;
+  margin-top:8px;
+  flex-shrink:0;
+  z-index:10;
+}
+.server-sticky-footer .total{
+  margin:0 0 8px;
+  padding:10px 12px;
+  font-size:19px;
+}
+.server-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.server-actions button{
+  margin:0;
+  min-height:42px;
+  padding:8px 10px;
+  font-size:13px;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.row>*{flex:1}
+
+.admin-nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:12px 0 16px;
+  background:#ffffff;
+  padding:10px;
+  border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.admin-nav button{
+  flex:1 1 150px;
+  min-height:42px;
+  padding:10px 12px;
+  font-size:13px;
+}
+.admin-nav button.active{
+  background:var(--orange);
+  color:#ffffff;
+  border-color:var(--orange);
+  box-shadow:none;
+}
+
+.item{
+  background:var(--bg-soft);
+  padding:10px 12px;
+  border-radius:10px;
+  margin:6px 0;
+  border:1px solid var(--border);
+  border-right:4px solid var(--orange);
+}
+
+.total{
+  font-size:24px;
+  font-weight:900;
+  color:#ffffff;
+  background:linear-gradient(135deg,var(--orange),var(--orange-dark));
+  text-align:center;
+  padding:16px;
+  border-radius:12px;
+  margin:14px 0;
+}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px;border-bottom:1px solid var(--border);text-align:center}
+.small{font-size:12px;color:var(--muted)}
+
+.home-card{
+  text-align:center;
+  padding:32px 20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:calc(100dvh - 56px);
+}
+.home-logo{
+  width:270px;
+  height:auto;
+  max-height:170px;
+  object-fit:contain;
+  display:block;
+  margin:0 auto 24px;
+}
+.home-card .mainbtn{
+  max-width:360px;
+}
+
+#receipt{
+  display:none;
+  background:#ffffff;
+  color:#111111;
+  padding:12px;
+  width:58mm;
+  max-width:100%;
+  margin:0 auto;
+  font-family:monospace;
+}
+.ticket-copy{
+  padding-bottom:6px;
+}
+.ticket-copy-label{
+  text-align:center;
+  font-weight:800;
+  font-size:12px;
+  border:1px dashed #111111;
+  padding:2px 4px;
+  margin-bottom:6px;
+}
+.ticket-cut{
+  text-align:center;
+  font-size:11px;
+  margin:10px 0 12px;
+  padding:6px 0;
+  border-top:2px dashed #111111;
+  border-bottom:2px dashed #111111;
+}
+.ticket-wifi{
+  text-align:center;
+  font-size:12px;
+  font-weight:700;
+  margin:6px 0;
+}
+.report-subtitle{
+  text-align:center;
+  font-weight:800;
+  font-size:13px;
+  margin:6px 0 4px;
+}
+.report-line{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+  padding:4px 0;
+  border-bottom:1px dashed #aaa;
+}
+#receipt .receipt-logo{
+  display:block;
+  width:44mm;
+  max-width:100%;
+  height:auto;
+  margin:0 auto 4px;
+}
+#receipt h3{text-align:center;margin:4px 0}
+#receipt table{font-size:12px}
+#receipt td,#receipt th{border-bottom:1px dashed #aaa;padding:5px}
+
+@page{
+  size:58mm auto;
+  margin:0;
+}
+
+@media print{
+  html,body{
+    background:#ffffff!important;
+    color:#000000!important;
+    margin:0!important;
+    padding:0!important;
+    width:58mm!important;
+    height:auto!important;
+    overflow:visible!important;
+    min-height:auto!important;
+  }
+  header,.container>:not(#receipt){
+    display:none!important;
+  }
+  #receipt{
+    display:block!important;
+    position:static!important;
+    width:58mm!important;
+    max-width:58mm!important;
+    margin:0!important;
+    padding:3mm!important;
+    background:#ffffff!important;
+    color:#000000!important;
+    box-shadow:none!important;
+  }
+}
+
+@media (max-width:820px){
+  .server-body{
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0,1.45fr) minmax(0,1fr);
+  }
+  .grid{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand-row">
+  <img id="headerLogo" alt="Logo Espace Nemesia" class="brand-logo">
+  <h1>Espace <span>Nemesia</span></h1>
+</div>
+<small>Gestion des commandes et caisse</small>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+<section id="home">
+<div class="panel home-card">
+<img id="homeLogo" alt="Logo Espace Nemesia" class="home-logo">
+<button class="mainbtn" id="homeServer1" onclick="loginPage('server1')">Serveur 1</button>
+<button class="mainbtn" id="homeServer2" onclick="loginPage('server2')">Serveur 2</button>
+<button class="mainbtn secondary" onclick="loginPage('admin')">ADMIN</button>
+</div>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="hidden">
+<div class="panel">
+<h2 id="loginTitle">Connexion</h2>
+<label>Mot de passe</label>
+<input id="password" type="password" placeholder="Mot de passe">
+<button class="mainbtn" onclick="login()">Connexion</button>
+<button class="mainbtn secondary" onclick="show('home')">Retour</button>
+<p id="loginError" style="color:#dc2626;font-weight:700"></p>
+</div>
+</section>
+
+<!-- SERVER -->
+<section id="server" class="hidden">
+<div class="row server-topbar">
+<h2 id="serverTitle" style="margin:0">Serveur</h2>
+<button class="secondary" onclick="openPrintPreview()">Apercu impression</button>
+<button class="danger" onclick="logout()">Deconnexion</button>
+</div>
+
+<div class="server-body">
+  <div class="panel server-products-panel">
+    <h2>Choisir les produits</h2>
+    <div id="products" class="grid"></div>
+  </div>
+
+  <div class="panel server-cart-panel">
+    <h2>Commande</h2>
+    <div id="cart"></div>
+
+    <div class="server-sticky-footer">
+      <div class="total">
+        TOTAL: <span id="total">0.00</span> DH
+      </div>
+      <div class="server-actions">
+        <button class="green" onclick="finishOrder()">Imprimer</button>
+        <button class="secondary" onclick="clearCart()">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SHARED ADMIN TOPBAR (shown only inside admin views) -->
+<div id="adminNav" class="admin-nav hidden">
+<button id="nav-admin" class="secondary" onclick="openAdminView('admin')">Accueil Admin</button>
+<button id="nav-adminProducts" class="secondary" onclick="openAdminView('adminProducts')">Produits</button>
+<button id="nav-adminServers" class="secondary" onclick="openAdminView('adminServers')">Serveurs</button>
+<button id="nav-adminSettings" class="secondary" onclick="openAdminView('adminSettings')">Parametres</button>
+<button id="nav-adminStats" class="secondary" onclick="openAdminView('adminStats')">Comptes &amp; Historique</button>
+</div>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+<div class="row">
+<h2 style="margin:0">ADMIN PANEL</h2>
+<button class="secondary" onclick="openPrintPreview()">Apercu impression</button>
+<button class="danger" onclick="logout()">Deconnexion</button>
+</div>
+
+<div class="panel">
+<h2>Panneau de controle</h2>
+<button class="mainbtn green" onclick="openAdminView('adminProducts')">Gestion des produits</button>
+<button class="mainbtn" onclick="openAdminView('adminServers')">Historique des serveurs</button>
+<button class="mainbtn secondary" onclick="openAdminView('adminSettings')">Parametres</button>
+<button class="mainbtn secondary" onclick="openAdminView('adminStats')">Comptes du jour et historique</button>
+</div>
+</section>
+
+<!-- ADMIN: PRODUCTS -->
+<section id="adminProducts" class="hidden">
+<div class="row">
+<h2 style="margin:0">Gestion des produits</h2>
+<button class="secondary" onclick="openAdminView('admin')">Retour admin</button>
+</div>
+
+<div class="panel">
+<h2>Gestion des produits et prix</h2>
+<div id="manageProducts"></div>
+<div class="row">
+<input id="newName" placeholder="Nom du produit">
+<input id="newPrice" type="number" placeholder="Prix DH">
+</div>
+<button class="mainbtn green" onclick="addProduct()">Ajouter un produit</button>
+<button class="mainbtn secondary" onclick="syncDefaultImages()">Associer les images par defaut</button>
+</div>
+</section>
+
+<!-- ADMIN: SERVERS LOG & REPORT -->
+<section id="adminServers" class="hidden">
+<div class="row">
+<h2 style="margin:0">Historique des serveurs</h2>
+<button class="secondary" onclick="openAdminView('admin')">Retour admin</button>
+</div>
+
+<div class="panel">
+<h2>Compte serveur</h2>
+<select id="accountServer">
+<option value="server1">Serveur 1</option>
+<option value="server2">Serveur 2</option>
+</select>
+<button class="mainbtn" onclick="serverReport()">Afficher le compte du serveur</button>
+<div id="serverReport"></div>
+</div>
+</section>
+
+<!-- ADMIN: SETTINGS -->
+<section id="adminSettings" class="hidden">
+<div class="row">
+<h2 style="margin:0">Parametres de l'application</h2>
+<button class="secondary" onclick="openAdminView('admin')">Retour admin</button>
+</div>
+
+<div class="panel">
+<h2>Noms des serveurs</h2>
+<label>Nom Serveur 1</label>
+<input id="name1" type="text">
+
+<label>Nom Serveur 2</label>
+<input id="name2" type="text">
+
+<hr>
+
+<h2>Code Wi-Fi</h2>
+<label>Code Wi-Fi (affiché sur les tickets serveurs)</label>
+<input id="wifiCode" type="text" placeholder="Ex: 12345678">
+
+<hr>
+
+<h2>Modifier les mots de passe</h2>
+<label>Mot de passe Serveur 1</label>
+<input id="pass1" type="text">
+
+<label>Mot de passe Serveur 2</label>
+<input id="pass2" type="text">
+
+<label>Mot de passe ADMIN</label>
+<input id="passAdmin" type="text">
+
+<button class="mainbtn green" onclick="saveSettings()">Enregistrer les parametres</button>
+</div>
+</section>
+
+<!-- ADMIN: STATS & HISTORY -->
+<section id="adminStats" class="hidden">
+<div class="row">
+<h2 style="margin:0">Comptes du jour et historique</h2>
+<button class="secondary" onclick="openAdminView('admin')">Retour admin</button>
+</div>
+
+<div class="panel">
+<h2>Comptes des serveurs</h2>
+<div id="stats"></div>
+</div>
+
+<div class="panel">
+<h2>Historique des commandes</h2>
+<select id="filter" onchange="renderHistory()">
+<option value="all">Toutes les commandes</option>
+<option value="server1">Serveur 1</option>
+<option value="server2">Serveur 2</option>
+</select>
+
+<label for="deleteBeforeDate">Date de l'historique (imprimer ou supprimer jusqu'a cette date):</label>
+<input id="deleteBeforeDate" type="date" onchange="renderHistory()">
+
+<div class="row">
+<div>
+<label for="timeFrom">De (heure):</label>
+<input id="timeFrom" type="time" value="14:00" onchange="renderHistory()">
+</div>
+<div>
+<label for="timeTo">A (heure):</label>
+<input id="timeTo" type="time" value="23:00" onchange="renderHistory()">
+</div>
+</div>
+
+<div class="row">
+<button class="mainbtn" onclick="printHistoryReport()">Imprimer l'historique</button>
+<button class="danger" onclick="deleteHistoryBeforeDate()">Supprimer l'historique</button>
+</div>
+
+<div id="history"></div>
+</div>
+</section>
+
+<!-- RECEIPT (printed via Android print preview) -->
+<div id="receipt" aria-hidden="true"></div>
+
+</div>
+
+<script>
+const LOGO_FILE = "./logo-nemesia.png";
+const IMAGE_DIR = "./";
+
+const NEMESIA_LOGO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="120" viewBox="0 0 380 120">
+  <rect width="380" height="120" rx="18" fill="#ffffff"/>
+  <text x="14" y="72" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="34" font-weight="bold" fill="#ea580c" stroke="#9ca3af" stroke-width="1.2">Espace</text>
+  <path d="M182 32c-7-9 7-17 0-26" fill="none" stroke="#6b7280" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M198 32c-7-9 7-17 0-26" fill="none" stroke="#6b7280" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M170 42h44v16a18 18 0 0 1-18 18h-8a18 18 0 0 1-18-18V42z" fill="#e5e7eb" stroke="#6b7280" stroke-width="2.5"/>
+  <path d="M214 46h8a8 8 0 0 1 0 16h-8" fill="none" stroke="#6b7280" stroke-width="2.5"/>
+  <ellipse cx="192" cy="83" rx="34" ry="6" fill="#d1d5db" stroke="#6b7280" stroke-width="2"/>
+  <text x="234" y="72" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="34" font-weight="bold" fill="#ea580c" stroke="#9ca3af" stroke-width="1.2">Nemesia</text>
+</svg>
+`);
+
+const IMAGE_MAP = [
+  {keys:["noir"], file:"cafe-noir.jpg", label:"NOIR", bg:"#ea580c", fg:"#ffffff"},
+  {keys:["ness"], file:"ness-ness.jpg", label:"NESS", bg:"#fb923c", fg:"#ffffff"},
+  {keys:["creme","crème","cream"], file:"cafe-cream.jpg", label:"CREME", bg:"#c2410c", fg:"#ffffff"},
+  {keys:["americain","américain","american"], file:"cafe-american.jpg", label:"AMER", bg:"#9a3412", fg:"#ffffff"},
+  {keys:["chocolat","chocola"], file:"lait-chocola.jpg", label:"CHOCO", bg:"#7c2d12", fg:"#fff7ed"},
+  {keys:["lait"], file:"lait-chaud.jpg", label:"LAIT", bg:"#ffedd5", fg:"#c2410c"},
+  {keys:["the","thé","atay"], file:"the-logo.jpg", label:"THE", bg:"#15803d", fg:"#ffffff"},
+  {keys:["nescafe","nes-cafe"], file:"nes-cafe.jpg", label:"NES", bg:"#ea580c", fg:"#ffffff"},
+  {keys:["soda","cola"], file:"soda-logo.jpg", label:"SODA", bg:"#dc2626", fg:"#ffffff"},
+  {keys:["energy","redbull"], file:"energy-logo.jpg", label:"NRG", bg:"#f97316", fg:"#ffffff"},
+  {keys:["eau","water"], file:"eau-logo.jpg", label:"EAU", bg:"#0284c7", fg:"#ffffff"}
+];
+
+function applyBrandLogos(){
+  ["headerLogo","homeLogo"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.src=LOGO_FILE;
+    el.onerror=()=>{
+      if(el.src!==NEMESIA_LOGO_SVG){
+        el.src=NEMESIA_LOGO_SVG;
+      }
+    };
+  });
+}
+
+function makeFallbackSvg(name){
+  const lower = String(name || "").toLowerCase();
+  const match = IMAGE_MAP.find(m => m.keys.some(k => lower.includes(k))) || {
+    label: (name || "POS").slice(0,4).toUpperCase(),
+    bg: "#ea580c",
+    fg: "#ffffff"
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+    <rect width="120" height="120" rx="60" fill="${match.bg}"/>
+    <circle cx="60" cy="60" r="54" fill="none" stroke="${match.fg}" stroke-width="4" opacity="0.5"/>
+    <text x="60" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="${match.fg}">${match.label}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+function resolveDefaultImage(name){
+  const lower = String(name || "").toLowerCase();
+  const match = IMAGE_MAP.find(m => m.keys.some(k => lower.includes(k)));
+  return match ? match.file : "";
+}
+
+const defaults=[
+{name:"Cafe noir",price:10,img:"cafe-noir.jpg"},
+{name:"Ness ness",price:12,img:"ness-ness.jpg"},
+{name:"Cafe creme",price:12,img:"cafe-cream.jpg"},
+{name:"Americain",price:12,img:"cafe-american.jpg"},
+{name:"Lait chaud",price:10,img:"lait-chaud.jpg"},
+{name:"Lait au chocolat",price:12,img:"lait-chocola.jpg"},
+{name:"The",price:10,img:"the-logo.jpg"},
+{name:"Nescafe",price:12,img:"nes-cafe.jpg"},
+{name:"Soda",price:10,img:"soda-logo.jpg"},
+{name:"Energy",price:20,img:"energy-logo.jpg"},
+{name:"Eau",price:7,img:"eau-logo.jpg"}
+];
+
+function get(key,def){
+ try{
+ let v=localStorage.getItem(key);
+ return v?JSON.parse(v):def;
+ }catch(e){return def}
+}
+
+function put(key,value){
+ localStorage.setItem(key,JSON.stringify(value));
+}
+
+function getProductsWithImages(list){
+ return list.map(p=>({
+ ...p,
+ img: resolveDefaultImage(p.name) || p.img || ""
+ }));
+}
+
+let products=getProductsWithImages(get("nemesia_products",defaults));
+
+let passwords=get("nemesia_passwords",{
+ server1:"1111",
+ server2:"2222",
+ admin:"1234"
+});
+
+let serverNames=get("nemesia_names",{
+ server1:"Serveur 1",
+ server2:"Serveur 2"
+});
+
+let wifiCode=get("nemesia_wifi_code","WIFI-1234");
+
+let orders=get("nemesia_orders",[]);
+let current="";
+let cart=[];
+
+const adminSections=["admin","adminProducts","adminServers","adminSettings","adminStats"];
+const allSections=["home","login","server",...adminSections];
+
+function updateAdminNav(activeId){
+ const nav=document.getElementById("adminNav");
+ const isAdminView=current==="admin"&&adminSections.includes(activeId);
+ nav.classList.toggle("hidden",!isAdminView);
+
+ adminSections.forEach(id=>{
+ const btn=document.getElementById("nav-"+id);
+ if(btn)btn.classList.toggle("active",id===activeId);
+ });
+}
+
+function show(id){
+ allSections.forEach(x=>
+ document.getElementById(x).classList.add("hidden"));
+
+ document.getElementById(id).classList.remove("hidden");
+ document.body.classList.toggle("server-mode",id==="server");
+ document.body.classList.toggle("home-mode",id==="home");
+ updateAdminNav(id);
+ window.scrollTo({top:0,behavior:"instant"});
+}
+
+function openAdminView(viewId){
+ if(current!=="admin")return;
+ show(viewId);
+
+ if(viewId==="adminProducts"){
+ renderManageProducts();
+ }else if(viewId==="adminServers"){
+ document.getElementById("accountServer").options[0].textContent=serverNames.server1;
+ document.getElementById("accountServer").options[1].textContent=serverNames.server2;
+ }else if(viewId==="adminSettings"){
+ fillSettingsForm();
+ }else if(viewId==="adminStats"){
+ renderStats();
+ renderHistory();
+ }
+}
+
+function updateHomeNames(){
+ document.getElementById("homeServer1").textContent=serverNames.server1;
+ document.getElementById("homeServer2").textContent=serverNames.server2;
+}
+
+function loginPage(type){
+ current=type;
+
+ let title=type==="admin"?
+ "Connexion ADMIN":
+ "Connexion "+serverNames[type];
+
+ document.getElementById("loginTitle").textContent=title;
+ document.getElementById("password").value="";
+ document.getElementById("loginError").textContent="";
+
+ show("login");
+}
+
+function login(){
+ let p=document.getElementById("password").value;
+
+ if(p!==passwords[current]){
+ document.getElementById("loginError").textContent="Mot de passe incorrect";
+ return;
+ }
+
+ if(current==="admin"){
+ renderAdmin();
+ openAdminView("admin");
+ }else{
+ show("server");
+
+ document.getElementById("serverTitle").textContent=
+ serverNames[current];
+
+ cart=[];
+ renderProducts();
+ renderCart();
+ }
+}
+
+function logout(){
+ cart=[];
+ current="";
+ show("home");
+}
+
+function renderProducts(){
+ let box=document.getElementById("products");
+ box.innerHTML="";
+
+ products.forEach((p,i)=>{
+ let b=document.createElement("button");
+ b.className="product";
+
+ let img=document.createElement("img");
+ const fallback = makeFallbackSvg(p.name);
+ const file = p.img || resolveDefaultImage(p.name);
+ img.src = file ? (IMAGE_DIR + file) : fallback;
+ img.alt = p.name;
+ img.loading = "lazy";
+ img.onerror = () => {
+   if(img.src !== fallback){
+     img.src = fallback;
+   }
+ };
+ b.append(img);
+
+ let name=document.createElement("b");
+ name.textContent=p.name;
+
+ let price=document.createElement("span");
+ price.textContent=p.price.toFixed(2)+" DH";
+
+ b.append(name,price);
+ b.onclick=()=>addToCart(i);
+
+ box.appendChild(b);
+ });
+}
+
+function addToCart(i){
+ let p=products[i];
+
+ let item=cart.find(x=>x.name===p.name);
+
+ if(item){
+ item.qty++;
+ }else{
+ cart.push({
+ name:p.name,
+ price:p.price,
+ qty:1
+ });
+ }
+
+ renderCart();
+}
+
+function renderCart(){
+ let box=document.getElementById("cart");
+ box.innerHTML="";
+
+ cart.forEach((item,i)=>{
+ let div=document.createElement("div");
+ div.className="item";
+
+ let label=document.createElement("span");
+ label.textContent=item.name+" | "+item.price.toFixed(2)+" DH";
+
+ let minus=document.createElement("button");
+ minus.className="secondary";
+ minus.textContent="-";
+
+ minus.onclick=()=>{
+ item.qty--;
+ if(item.qty<=0)cart.splice(i,1);
+ renderCart();
+ };
+
+ let count=document.createElement("b");
+ count.textContent=" "+item.qty+" ";
+
+ let plus=document.createElement("button");
+ plus.className="secondary";
+ plus.textContent="+";
+ plus.onclick=()=>{
+ item.qty++;
+ renderCart();
+ };
+
+ let remove=document.createElement("button");
+ remove.className="danger";
+ remove.textContent="X";
+ remove.onclick=()=>{
+ cart.splice(i,1);
+ renderCart();
+ };
+
+ div.append(label,document.createElement("br"),
+ minus,count,plus,remove);
+
+ box.appendChild(div);
+ });
+
+ document.getElementById("total").textContent=getTotal().toFixed(2);
+}
+
+function getTotal(){
+ return cart.reduce((s,x)=>s+x.price*x.qty,0);
+}
+
+function clearCart(){
+ cart=[];
+ renderCart();
+}
+
+function finishOrder(){
+ if(!cart.length){
+ alert("Veuillez selectionner des produits d'abord");
+ return;
+ }
+
+ let total=getTotal();
+
+ let order={
+ id:Date.now(),
+ server:current,
+ date:new Date().toLocaleString("fr-MA"),
+ items:cart.map(x=>({...x})),
+ total
+ };
+
+ orders.push(order);
+ put("nemesia_orders",orders);
+
+ printReceipt(order,true,{duplicateForServer:true,includeWifi:true});
+}
+
+function resetServerPage(){
+ cart=[];
+ document.getElementById("serverTitle").textContent=serverNames[current];
+ renderProducts();
+ renderCart();
+ show("server");
+}
+
+function openPrintPreview(){
+ const isServer = current==="server1"||current==="server2";
+ if(cart.length){
+ printReceipt({
+ date:new Date().toLocaleString("fr-MA"),
+ server:current||"server1",
+ items:cart.map(x=>({...x})),
+ total:getTotal()
+ },false,{duplicateForServer:isServer,includeWifi:isServer});
+ }else{
+ printReceipt({
+ date:new Date().toLocaleString("fr-MA"),
+ server:current||"server1",
+ items:[],
+ total:0
+ },false,{duplicateForServer:isServer,includeWifi:isServer});
+ }
+}
+
+function buildTicketCopy(o,copyLabel,includeWifi){
+ const wifiLine = includeWifi && wifiCode
+ ? `<div class="ticket-wifi">WIFI CODE: ${escapeHTML(wifiCode)}</div>`
+ : "";
+
+ return `
+ <div class="ticket-copy">
+   ${copyLabel ? `<div class="ticket-copy-label">${escapeHTML(copyLabel)}</div>` : ""}
+   <img alt="Espace Nemesia" class="receipt-logo js-receipt-logo">
+   <h3>Espace Nemesia</h3>
+   <div style="text-align:center">Ticket de caisse</div>
+   <hr>
+   <p style="margin:4px 0">${escapeHTML(o.date)}</p>
+   <p style="margin:4px 0">${escapeHTML(serverNames[o.server]||o.server)}</p>
+
+   <table>
+   <tr><th>Produit</th><th>Qte</th><th>Total</th></tr>
+
+   ${(o.items||[]).map(x=>`
+   <tr>
+   <td>${escapeHTML(x.name)}</td>
+   <td>${x.qty}</td>
+   <td>${(x.price*x.qty).toFixed(2)}</td>
+   </tr>
+   `).join("")}
+
+   </table>
+
+   <hr>
+   <h3>TOTAL: ${Number(o.total||0).toFixed(2)} DH</h3>
+   ${wifiLine}
+   <div style="text-align:center;margin-top:6px">Merci et a bientot !</div>
+ </div>
+ `;
+}
+
+function aggregateItems(orderList){
+ const map = new Map();
+ (orderList||[]).forEach(o=>{
+   (o.items||[]).forEach(x=>{
+     const key = String(x.name || "");
+     const qty = Number(x.qty || 0);
+     const price = Number(x.price || 0);
+     const prev = map.get(key) || {name:key,qty:0,total:0};
+     prev.qty += qty;
+     prev.total += qty * price;
+     map.set(key,prev);
+   });
+ });
+ return Array.from(map.values());
+}
+
+function buildRecetteTicket(report){
+ const summary = aggregateItems(report.orders || []);
+ const totalAmount = Number(report.total || 0);
+ const summaryHtml = summary.length
+   ? summary.map(item=>`
+       <div class="report-line">
+         <span>${escapeHTML(item.name)} &times; ${item.qty}</span>
+         <b>${item.total.toFixed(2)} DH</b>
+       </div>
+     `).join("")
+   : `<div style="text-align:center">Aucune commande</div>`;
+
+ return `
+ <div class="ticket-copy">
+   <div class="ticket-copy-label">TICKET RECETTE ADMIN</div>
+   <img alt="Espace Nemesia" class="receipt-logo js-receipt-logo">
+   <h3>Espace Nemesia</h3>
+   <div class="report-subtitle">${escapeHTML(report.title || "Recette")}</div>
+   <hr>
+   <p style="margin:4px 0">${escapeHTML(report.date || "")}</p>
+   <p style="margin:4px 0">Commandes: ${Number(report.ordersCount || 0)}</p>
+   <hr>
+   <div class="report-subtitle">Détail par produit</div>
+   ${summaryHtml}
+   <hr>
+   <h3>TOTAL: ${totalAmount.toFixed(2)} DH</h3>
+ </div>
+ `;
+}
+
+function mountReceiptLogos(r){
+ r.querySelectorAll(".js-receipt-logo").forEach(img=>{
+ img.src=LOGO_FILE;
+ img.onerror=()=>{
+ if(img.src!==NEMESIA_LOGO_SVG){
+ img.src=NEMESIA_LOGO_SVG;
+ }
+ };
+ });
+}
+
+function printRecetteReport(report){
+ let r=document.getElementById("receipt");
+ r.innerHTML = buildRecetteTicket(report);
+ mountReceiptLogos(r);
+ window.print();
+}
+
+function printReceipt(o,resetAfter=false,opts={}){
+ let r=document.getElementById("receipt");
+ const isServerOrder = o.server==="server1"||o.server==="server2";
+ const duplicateForServer = opts.duplicateForServer ?? isServerOrder;
+ const includeWifi = opts.includeWifi ?? isServerOrder;
+
+ if(duplicateForServer){
+ r.innerHTML =
+ buildTicketCopy(o,"TICKET CLIENT",includeWifi) +
+ `<div class="ticket-cut">--- COUPER / SERVEUR ---</div>` +
+ buildTicketCopy(o,"TICKET SERVEUR",includeWifi);
+ }else{
+ r.innerHTML = buildTicketCopy(o,"",includeWifi);
+ }
+
+ mountReceiptLogos(r);
+
+ window.print();
+
+ if(resetAfter){
+ resetServerPage();
+ }
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+function renderAdmin(){
+ updateHomeNames();
+}
+
+function renderStats(){
+ let today=new Date().toDateString();
+
+ let todays=orders.filter(o=>
+ new Date(o.id).toDateString()===today
+ );
+
+ let total=arr=>arr.reduce((s,o)=>s+o.total,0);
+
+ let a=todays.filter(o=>o.server==="server1");
+ let b=todays.filter(o=>o.server==="server2");
+
+ document.getElementById("stats").innerHTML=`
+ <div class="item">${escapeHTML(serverNames.server1)}: ${total(a).toFixed(2)} DH (${a.length} commandes)</div>
+
+ <div class="item">${escapeHTML(serverNames.server2)}: ${total(b).toFixed(2)} DH (${b.length} commandes)</div>
+
+ <div class="total">TOTAL JOUR: ${total(todays).toFixed(2)} DH</div>
+ `;
+}
+
+function parseTimeToMinutes(t){
+ if(!t||!t.includes(":"))return null;
+ const [h,m]=t.split(":").map(Number);
+ if(!Number.isFinite(h)||!Number.isFinite(m))return null;
+ return h*60+m;
+}
+
+function matchesDateAndTime(order,dateVal,timeFromVal,timeToVal){
+ const d=new Date(Number(order.id));
+ if(dateVal){
+ const [y,m,day]=dateVal.split("-").map(Number);
+ const cutoffEnd=new Date(y,m-1,day,23,59,59,999).getTime();
+ if(Number(order.id)>cutoffEnd)return false;
+ }
+
+ const fromMin=parseTimeToMinutes(timeFromVal);
+ const toMin=parseTimeToMinutes(timeToVal);
+ if(fromMin!==null||toMin!==null){
+ const orderMin=d.getHours()*60+d.getMinutes();
+ if(fromMin!==null&&toMin!==null){
+ if(fromMin<=toMin){
+ if(orderMin<fromMin||orderMin>toMin)return false;
+ }else{
+ if(orderMin<fromMin&&orderMin>toMin)return false;
+ }
+ }else if(fromMin!==null){
+ if(orderMin<fromMin)return false;
+ }else if(toMin!==null){
+ if(orderMin>toMin)return false;
+ }
+ }
+
+ return true;
+}
+
+function renderHistory(){
+ let f=document.getElementById("filter").value;
+ let dateVal=document.getElementById("deleteBeforeDate").value;
+ let timeFromVal=document.getElementById("timeFrom").value;
+ let timeToVal=document.getElementById("timeTo").value;
+
+ let list=orders.filter(o=>
+ (f==="all"||o.server===f)&&matchesDateAndTime(o,dateVal,timeFromVal,timeToVal)
+ ).slice().reverse();
+
+ document.getElementById("history").innerHTML=list.length?
+ list.map(o=>`
+ <div class="item">
+ <b>${escapeHTML(serverNames[o.server]||o.server)}</b>
+ - ${escapeHTML(o.date)}<br>
+ ${o.total.toFixed(2)} DH
+
+ <button class="secondary" onclick="showOrder(${o.id})">Voir</button>
+ </div>
+ `).join("")
+ :"Aucune commande";
+}
+
+function getFilteredHistoryByDate(){
+ let f=document.getElementById("filter").value;
+ let dateVal=document.getElementById("deleteBeforeDate").value;
+ let timeFromVal=document.getElementById("timeFrom").value;
+ let timeToVal=document.getElementById("timeTo").value;
+
+ return orders.filter(o=>
+ (f==="all"||o.server===f)&&matchesDateAndTime(o,dateVal,timeFromVal,timeToVal)
+ );
+}
+
+function printHistoryReport(){
+ if(current!=="admin"||
+ document.getElementById("adminStats").classList.contains("hidden")){
+ alert("Seul l'ADMIN peut imprimer l'historique");
+ return;
+ }
+
+ let list=getFilteredHistoryByDate();
+ if(!list.length){
+ alert("Aucune commande a imprimer");
+ return;
+ }
+
+ let f=document.getElementById("filter").value;
+ let total=list.reduce((s,o)=>s+o.total,0);
+ let dateVal=document.getElementById("deleteBeforeDate").value;
+ let timeFromVal=document.getElementById("timeFrom").value;
+ let timeToVal=document.getElementById("timeTo").value;
+ let rangeLabel=(timeFromVal||timeToVal)?` (${timeFromVal||"00:00"} - ${timeToVal||"23:59"})`:"";
+ let serverLabel = f==="all" ? "Tous les serveurs" : (serverNames[f]||f);
+
+ printRecetteReport({
+ title: "Recette - " + serverLabel,
+ date: (dateVal?("Jusqu'au "+dateVal):new Date().toLocaleString("fr-MA"))+rangeLabel,
+ ordersCount: list.length,
+ orders: list,
+ total
+ });
+}
+
+function deleteHistoryBeforeDate(){
+ if(current!=="admin"||
+ document.getElementById("adminStats").classList.contains("hidden")){
+ alert("Seul l'ADMIN peut supprimer l'historique");
+ return;
+ }
+
+ let dateVal=document.getElementById("deleteBeforeDate").value;
+ let timeFromVal=document.getElementById("timeFrom").value;
+ let timeToVal=document.getElementById("timeTo").value;
+
+ if(!dateVal&&!timeFromVal&&!timeToVal){
+ alert("Veuillez choisir une date ou un horaire d'abord");
+ return;
+ }
+
+ let toDeleteCount=orders.filter(o=>matchesDateAndTime(o,dateVal,timeFromVal,timeToVal)).length;
+ if(!toDeleteCount){
+ alert("Aucune commande trouvee pour cette date/horaire");
+ return;
+ }
+
+ let label=(dateVal||"Toutes dates")+((timeFromVal||timeToVal)?` de ${timeFromVal||"00:00"} a ${timeToVal||"23:59"}`:"");
+ if(!confirm("Confirmer la suppression de "+toDeleteCount+" commande(s) ("+label+") ?")){
+ return;
+ }
+
+ orders=orders.filter(o=>!matchesDateAndTime(o,dateVal,timeFromVal,timeToVal));
+ put("nemesia_orders",orders);
+
+ renderStats();
+ renderHistory();
+ alert("Historique supprime avec succes");
+}
+
+function showOrder(id){
+ let o=orders.find(x=>x.id===id);
+ if(o)printReceipt(o,false,{duplicateForServer:false,includeWifi:false});
+}
+
+function syncDefaultImages(){
+ products = products.map(p => ({
+   ...p,
+   img: resolveDefaultImage(p.name) || p.img || ""
+ }));
+ put("nemesia_products", products);
+ renderManageProducts();
+ renderProducts();
+ alert("Images mises a jour");
+}
+
+function renderManageProducts(){
+ let box=document.getElementById("manageProducts");
+ box.innerHTML="";
+
+ products.forEach((p,i)=>{
+ let div=document.createElement("div");
+ div.className="item";
+
+ let name=document.createElement("input");
+ name.value=p.name;
+ name.setAttribute("aria-label","Nom du produit");
+
+ let price=document.createElement("input");
+ price.type="number";
+ price.min="0";
+ price.step="0.5";
+ price.value=p.price;
+ price.setAttribute("aria-label","Prix du produit");
+
+ let save=document.createElement("button");
+ save.className="green";
+ save.textContent="Enregistrer";
+
+ save.onclick=()=>{
+ if(!name.value.trim()||
+ !Number.isFinite(Number(price.value))||
+ Number(price.value)<0)
+ return alert("Informations invalides");
+
+ const newName = name.value.trim();
+ products[i]={
+ ...products[i],
+ name:newName,
+ price:Number(price.value),
+ img:resolveDefaultImage(newName) || products[i].img || ""
+ };
+
+ put("nemesia_products",products);
+ renderManageProducts();
+ renderProducts();
+ };
+
+ let del=document.createElement("button");
+ del.className="danger";
+ del.textContent="Supprimer";
+
+ del.onclick=()=>{
+ if(confirm("Supprimer "+p.name+" ?")){
+ products.splice(i,1);
+ put("nemesia_products",products);
+ renderManageProducts();
+ renderProducts();
+ }
+ };
+
+ div.append(name,price,save,del);
+ box.appendChild(div);
+ });
+}
+
+function addProduct(){
+ let name=document.getElementById("newName").value.trim();
+ let price=Number(document.getElementById("newPrice").value);
+
+ if(!name||!Number.isFinite(price)||price<0)
+ return alert("Veuillez entrer un nom et un prix valides");
+
+ products.push({name,price,img:resolveDefaultImage(name)});
+ put("nemesia_products",products);
+
+ document.getElementById("newName").value="";
+ document.getElementById("newPrice").value="";
+
+ renderManageProducts();
+ renderProducts();
+}
+
+/* ADMIN SETTINGS */
+
+function fillSettingsForm(){
+ document.getElementById("name1").value=serverNames.server1;
+ document.getElementById("name2").value=serverNames.server2;
+
+ document.getElementById("wifiCode").value=wifiCode;
+
+ document.getElementById("pass1").value=passwords.server1;
+ document.getElementById("pass2").value=passwords.server2;
+ document.getElementById("passAdmin").value=passwords.admin;
+}
+
+function saveSettings(){
+ if(current!=="admin"||
+ document.getElementById("adminSettings").classList.contains("hidden")){
+ alert("Seul l'ADMIN est autorise a modifier les parametres");
+ return;
+ }
+
+ let n1=document.getElementById("name1").value.trim();
+ let n2=document.getElementById("name2").value.trim();
+ let w=document.getElementById("wifiCode").value.trim();
+
+ let p1=document.getElementById("pass1").value.trim();
+ let p2=document.getElementById("pass2").value.trim();
+ let pa=document.getElementById("passAdmin").value.trim();
+
+ if(!n1||!n2||!p1||!p2||!pa){
+ alert("Tous les champs sont obligatoires");
+ return;
+ }
+
+ serverNames={
+ server1:n1,
+ server2:n2
+ };
+
+ wifiCode=w;
+
+ passwords={
+ server1:p1,
+ server2:p2,
+ admin:pa
+ };
+
+ put("nemesia_names",serverNames);
+ put("nemesia_wifi_code",wifiCode);
+ put("nemesia_passwords",passwords);
+
+ updateHomeNames();
+
+ alert("Parametres enregistres avec succes");
+
+ openAdminView("admin");
+}
+
+/* SERVER REPORT */
+
+function serverReport(){
+ let s=document.getElementById("accountServer").value;
+
+ let list=orders.filter(o=>o.server===s);
+
+ let total=list.reduce((a,o)=>a+o.total,0);
+
+ document.getElementById("serverReport").innerHTML=`
+ <div class="total">${escapeHTML(serverNames[s])}</div>
+ <p>Nombre de commandes: ${list.length}</p>
+ <p>Total du compte: <b>${total.toFixed(2)} DH</b></p>
+
+ <button class="mainbtn" onclick="printServerReport('${s}')">
+ Imprimer le compte
+ </button>
+ `;
+}
+
+function printServerReport(s){
+ let list=orders.filter(o=>o.server===s);
+
+ let total=list.reduce((a,x)=>a+x.total,0);
+
+ printRecetteReport({
+ title: "Recette - " + (serverNames[s]||s),
+ date: new Date().toLocaleString("fr-MA"),
+ ordersCount: list.length,
+ orders: list,
+ total
+ });
+}
+
+applyBrandLogos();
+updateHomeNames();
+show("home");
+</script>
+</body>
+</html>
